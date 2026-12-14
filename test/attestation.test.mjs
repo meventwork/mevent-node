@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {generateKeyPairSync} from 'node:crypto';import {signAttestation,verifyAttestation} from '../src/attestation.mjs';
+const key=generateKeyPairSync('ed25519');const a={operator:'operator-1',chainId:'1',blockHash:'0x'+'11'.repeat(32),eventCommitment:'0x'+'22'.repeat(32),sequence:'0',recipient:'consumer-1'};
+test('verifies statement with trusted key',()=>assert.equal(verifyAttestation(a,signAttestation(a,key.privateKey),key.publicKey),true));
+test('tampering with recipient or sequence fails',()=>{const s=signAttestation(a,key.privateKey);assert.equal(verifyAttestation({...a,recipient:'consumer-2'},s,key.publicKey),false);assert.equal(verifyAttestation({...a,sequence:'1'},s,key.publicKey),false)});
+test('other keys and malformed signatures fail',()=>{const other=generateKeyPairSync('ed25519');assert.equal(verifyAttestation(a,signAttestation(a,key.privateKey),other.publicKey),false);assert.equal(verifyAttestation(a,'bad',key.publicKey),false)});
+test('noncanonical sequence rejected',()=>assert.throws(()=>signAttestation({...a,sequence:'01'},key.privateKey)));

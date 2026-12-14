@@ -1,1 +1,2 @@
-# mevent-node
+# Mevent Node
+Early operator primitive: sign and verify a delivery attestation with Ed25519. A signature attributes a statement to a key; it does not prove actual delivery, blockchain authenticity, operator registration or availability. Bind the public key to an independently trusted operator before relying on a signature. No distributed network, staking, or persistent service yet. Generate keys locally; never commit private keys. Node 22+, npm test.
